@@ -1,9 +1,9 @@
 // Turns the rendered app screenshots into the web assets in public/assets.
 //
-// 1. Render from the real frontend code at the mimi root:
-//      node scripts/screenshots/render.mjs            # → shots/app/*.png
-//      mkdir -p site/shots/app && cp shots/app/{overview,chat,settings}.png site/shots/app/
-// 2. Run `npm run assets` in this directory
+// 1. Render from the real frontend code in the mimi repo:
+//      node scripts/screenshots/render.mjs            # mimi → shots/app/*.png
+//    Copy the dark renders here as shots/app/{overview,chat,settings}.png.
+// 2. Run `npm run assets` in this directory.
 //
 // The raw renders are git-ignored; only the WebP output ships.
 import sharp from 'sharp';
@@ -12,7 +12,7 @@ import {resolve} from 'node:path';
 
 const SRC = resolve(process.env.SHOTS_SRC ?? 'shots/app');
 const OUT = resolve('public/assets');
-const ICON = resolve('..', 'src-tauri/icons/icon.png');
+const ICON = resolve(process.env.ICON_SRC ?? 'brand/icon.png');
 mkdirSync(OUT, {recursive: true});
 
 const shots = [

@@ -1,10 +1,10 @@
 # flashXLab site
 
-flashxlab.com 的官网，住在 mimi 仓库的 `site/` 目录里，承载
-[咪咪](https://github.com/imi4u36d/mimi) 的产品页：
+flashxlab.com 的官网，承载 [咪咪](https://github.com/imi4u36d/mimi) 的产品页：
 一个跑在 Mac 上、把四个本地推理引擎收进同一个窗口和同一个网关端口的控制台。
 
-线上地址：<https://flashxlab.com>（www 同样解析到该站点）；随应用发版的流程见仓库根 `../docs/release.md`。
+线上地址：<https://flashxlab.com>（www 同样解析到该站点）。站点独立维护在本仓库，
+应用发版流程见 mimi 仓库的 `docs/release.md`，站点发布见 [`deploy/README.md`](./deploy/README.md)。
 
 ## 技术栈
 
@@ -12,7 +12,7 @@ flashxlab.com 的官网，住在 mimi 仓库的 `site/` 目录里，承载
 - 无 UI 组件库，手写 CSS 变量、深浅色主题与响应式布局
 - 三语（简体中文 / English / 日本語），路径分别是 `/`、`/en/`、`/ja/`
 - 构建时为 `/en/`、`/ja/` 各生成一份带本地化 `<head>` 的 HTML；站内切换语言用 `history.pushState`，不刷新页面
-- 版本号运行时从 GitHub Releases 读取（10 分钟缓存，失败时回退到 `2.0.0`）
+- 版本号运行时从 GitHub Releases 读取（10 分钟缓存，失败时回退到 `src/data.ts` 的 `VERSION_FALLBACK`）
 - 没有 UI 库、没有视频、没有后端：首屏只有一张 webp（预加载）+ ~80 KB gzip 的 JS，动画只用 `transform` / `opacity`
 
 ## 本地开发
@@ -36,11 +36,12 @@ src/copy.ts             # 三语文案（页面内容 + meta）
 src/data.ts             # 引擎、截图、外链与固定常量
 src/i18n.tsx            # 语言判断、切换与 document meta 同步
 src/release.ts          # GitHub Releases 最新版本（缓存 + 回退）
-src/components/         # Nav / Hero / Highlights / Engines / Screens / Api / Download / Footer
+src/components/         # Nav / Hero / Highlights / Board / Exhibits / Protocol / Spec / Download / Footer
 src/styles.css          # 全部页面样式
+brand/icon.png          # 品牌图标源文件（与 mimi 的 src-tauri/icons/icon.png 同步）
 scripts/prepare-assets.mjs  # 原始截图 → webp + 图标 + og.jpg
 scripts/qa.mjs          # Playwright 全页截图与交互走查
-shots/                  # 走查截图（本地，不进仓库）
+shots/                  # 原始渲染图与走查截图（本地，不进仓库）
 deploy/README.md        # 阿里云 ECS + nginx 发布说明
 ```
 
@@ -60,20 +61,27 @@ api.github.com 对单个 IP 只有 60 次/小时，国内访问也常被拖慢�
 页面上的界面图由真实前端代码渲染，不是设计稿，也不再手截窗口：
 
 ```bash
-# 1. 在 mimi 仓库根渲染（见 ../scripts/screenshots/README.md）
+# 1. 在 mimi 仓库根渲染（见 ../mimi/scripts/screenshots/README.md）
+#    在 mimi 仓库根执行：
 node scripts/screenshots/render.mjs
-mkdir -p site/shots/app && cp shots/app/overview-dark.png site/shots/app/overview.png && cp shots/app/chat-dark.png site/shots/app/chat.png && cp shots/app/settings-dark.png site/shots/app/settings.png
+
+# 回到本仓库，取夜间模式的三张图并改成站点约定的文件名
+mkdir -p shots/app
+cp ../mimi/shots/app/overview-dark.png shots/app/overview.png
+cp ../mimi/shots/app/chat-dark.png shots/app/chat.png
+cp ../mimi/shots/app/settings-dark.png shots/app/settings.png
 
 # 2. 裁掉透明边、转 webp，顺带生成图标与 OG 卡片
 npm run assets
 ```
 
 `scripts/prepare-assets.mjs` 用 sharp 做 trim → resize → webp（overview 2200 宽，其余 1800 宽），
-并从 `../src-tauri/icons/icon.png` 导出 512 的网页图标和 180 的 apple-touch-icon；
+并从 `brand/icon.png` 导出 512 的网页图标和 180 的 apple-touch-icon；
+`brand/icon.png` 需要随 mimi 应用图标同步（来源 `mimi/src-tauri/icons/icon.png`）。
 `public/assets/og.jpg` 是 1200×630 的 SVG 合成卡片（品牌 + 截图），给社交平台的链接预览用。
 原始渲染图放在 `shots/app/`，已在 `.gitignore` 里。
-渲染器当前出 overview / overview-dark / chat / settings 四张；
-发版时把 `src/data.ts` 的 `SHOTS` 与输出对齐（旧的 models 图已没有对应顶层页面）。
+渲染器输出 overview / overview-dark / chat / chat-dark / settings / settings-dark 六张；
+发版时把 `src/data.ts` 的 `SHOTS` 与首页实际使用的三张（夜间模式）对齐。
 
 ## 视觉走查
 
@@ -88,7 +96,7 @@ BASE_URL=http://localhost:4317/ npm run qa   # 同上，检查 dist/
 ## 发布
 
 见 [`deploy/README.md`](./deploy/README.md)：构建产物经 `workbench` 传到阿里云 ECS，覆盖 nginx 的静态根目录。
-与应用发版同步的完整流程见仓库根 `../docs/release.md`。
+与应用发版同步的完整流程见 mimi 仓库的 `docs/release.md`。
 
 ## 品牌
 

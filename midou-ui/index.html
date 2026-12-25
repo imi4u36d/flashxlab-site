@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Midou UI — AI-First React 组件库 · flashXLab</title>
     <meta
       name="description"
@@ -23,12 +23,35 @@
       name="twitter:description"
       content="七套 WCAG 校准主题色、六条物理弹簧曲线、77 枚语义图标与零依赖图表；随包分发 llms.txt 与 Agent Skill。"
     />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbfbfc" />
     <link rel="canonical" href="https://flashxlab.com/midou-ui/" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)" />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem("flashxlab:theme-mode") || "system";
+          var accent = localStorage.getItem("flashxlab:theme-accent") || "ember";
+          var dark =
+            mode === "dark" ||
+            (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var theme = dark ? "dark" : "light";
+          var bg = dark ? "#0b0b0e" : "#fbfbfc";
+          var root = document.documentElement;
+          root.classList.toggle("dark", dark);
+          root.classList.toggle("light", !dark);
+          root.dataset.theme = theme;
+          root.dataset.accent = accent;
+          root.style.colorScheme = theme;
+          root.style.backgroundColor = bg;
+          var cs = document.querySelector('meta[name="color-scheme"]');
+          if (cs) cs.setAttribute("content", theme);
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute("content", bg);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { IconButton, Segmented, useTheme } from "midou-ui";
 
 import { SITE } from "../content";
@@ -14,14 +15,27 @@ export type PageId = (typeof NAV_PAGES)[number]["page"];
 
 export function Nav({ page }: { page: PageId }) {
   const { mode, setMode } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[18px] border border-line bg-surface/85 px-3 py-2 shadow-[var(--shadow-control)] backdrop-blur-xl sm:px-4">
-        <a href="/" className="flex items-center gap-2.5 pr-1 no-underline">
-          <BrandMark size={30} />
+      <div
+        data-scrolled={scrolled}
+        className="fx-nav-shell mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[18px] px-3 py-2 sm:px-4"
+      >
+        <a href="/" className="group flex items-center gap-2.5 pr-1 no-underline">
+          <span className="transition-transform duration-300 ease-out group-hover:scale-105">
+            <BrandMark size={28} />
+          </span>
           <span className="leading-none">
-            <span className="block text-[14.5px] font-bold tracking-tight text-ink">
+            <span className="block text-[14px] font-bold tracking-tight text-ink">
               {SITE.name}
             </span>
             <span className="mt-0.5 block text-[10.5px] text-ink3">本地 AI 作品</span>
@@ -31,7 +45,7 @@ export function Nav({ page }: { page: PageId }) {
         <div className="order-3 max-lg:w-full lg:order-2">
           <nav
             aria-label="主导航"
-            className="flex items-center gap-1 overflow-x-auto rounded-[12px] bg-well/70 p-1"
+            className="flex items-center gap-1 overflow-x-auto rounded-[12px] bg-well/80 p-1"
           >
             {NAV_PAGES.map((item) => {
               const active = item.page === page;
@@ -42,8 +56,8 @@ export function Nav({ page }: { page: PageId }) {
                   aria-current={active ? "page" : undefined}
                   className={
                     active
-                      ? "shrink-0 rounded-[9px] bg-surface px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ink no-underline shadow-[var(--shadow-control)]"
-                      : "shrink-0 rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap text-ink2 no-underline transition-colors hover:bg-surface hover:text-ink"
+                      ? "shrink-0 rounded-[9px] bg-surface px-3 py-1.5 text-[12.5px] font-semibold whitespace-nowrap text-ink no-underline shadow-[var(--shadow-control)] transition-all"
+                      : "shrink-0 rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap text-ink2 no-underline transition-colors hover:bg-surface/80 hover:text-ink"
                   }
                 >
                   {item.label}
@@ -53,7 +67,7 @@ export function Nav({ page }: { page: PageId }) {
           </nav>
         </div>
 
-        <div className="order-2 flex items-center gap-2 lg:order-3">
+        <div className="order-2 flex items-center gap-1.5 lg:order-3">
           <Segmented
             size="sm"
             value={mode}

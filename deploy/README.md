@@ -43,8 +43,12 @@ nginx -t && systemctl reload nginx
 
 ```bash
 curl -sI https://flashxlab.com/ | head -n 1                 # 200
-curl -s https://flashxlab.com/ | grep -o '<title>[^<]*'     # flashXLab — 咪咪 · 米娜 · Midou UI
+curl -s https://flashxlab.com/ | grep -o '<title>[^<]*'     # flashXLab — 让本地 AI 成为顺手的工具
 curl -s https://flashxlab.com/ | grep -o 'rel="canonical" href="[^"]*"'     # https://flashxlab.com/
+for p in mimi mina midou-ui; do                              # 三个项目页各自 200 且 head 独立
+  curl -sI "https://flashxlab.com/$p/" | head -n 1
+  curl -s "https://flashxlab.com/$p/" | grep -o '<title>[^<]*'
+done
 curl -sI https://flashxlab.com/assets/overview.webp | grep -i content-type  # image/webp
 curl -sI https://flashxlab.com/assets/og.jpg | grep -i content-type         # image/jpeg
 curl -sI http://47.103.59.166/ | head -n 1                  # 200（IP 直连）

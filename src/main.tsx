@@ -5,10 +5,13 @@ import { createRoot } from "react-dom/client";
 // 让库的主题变量在级联中胜出（与 mimi / mina 应用一致）。
 import "./site.css";
 import "midou-ui/style.css";
-import { App } from "./App";
+import { Shell } from "./components/Shell";
+import { Home } from "./pages/Home";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Shell page="home">
+      <Home />
+    </Shell>
   </StrictMode>,
 );

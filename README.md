@@ -10,7 +10,8 @@ flashxlab.com 的官网，介绍 flashXLab 的三款作品：
 
 ## 技术栈
 
-- Vite 7 + React 19 + TypeScript，单页简体中文，锚点导航（`#mimi` / `#mina` / `#midou-ui`）
+- Vite 7 + React 19 + TypeScript，简体中文多页：首页 `/` 与三个项目页 `/mimi/`、`/mina/`、`/midou-ui/`；
+  每个入口一份 HTML（各自的 title / OG / canonical），nginx 的 `try_files $uri $uri/` 直接命中目录 index.html
 - 整站由 **Midou UI v0.4.0** 构建（MidouProvider、Button、Pill、SpotlightCard、GlowFrame、
   Reveal、Segmented、toast……），Tailwind v4 只做工具类与 token 桥接，不含任何设计规则
 - 深浅色跟随系统，顶栏 Segmented 可切自动/日间/夜间；动效尊重 `prefers-reduced-motion`
@@ -30,15 +31,18 @@ npm run preview
 ## 目录
 
 ```
-index.html                    # meta / OG / hreflang / favicon
+index.html                    # 首页 head（meta / OG / canonical / favicon）
+mimi/index.html               # 咪咪项目页 head
+mina/index.html               # 米娜项目页 head
+midou-ui/index.html           # Midou UI 项目页 head
 public/assets/                # 产品截图与图标（webp）、OG 卡片、favicon
-src/content.ts                # 三款作品的全部文案、版本号与外链
-src/site.css                  # Tailwind 入口 + midou token 桥接 + 首屏光场
-src/App.tsx                   # MidouProvider 包裹的页面组装
-src/components/               # Nav / Hero / ProjectGrid / Footer / marks（品牌 SVG）
-src/sections/                 # MimiSection / MinaSection / MidouSection
+src/content.ts                # 愿景、三款作品的全部文案、版本号与外链
+src/site.css                  # Tailwind 入口 + midou token 桥接 + 光场与星座图动画
+src/main.tsx                  # 首页入口；mimi.tsx / mina.tsx / midou.tsx 为项目页入口
+src/components/               # Shell / Nav / Footer / marks（品牌 SVG）
+src/pages/                    # Home / MimiPage / MinaPage / MidouPage
 scripts/prepare-assets.mjs    # mina 素材转 webp + favicon / apple-touch-icon / OG 卡片
-scripts/shot.mjs              # Playwright 全页截图（浅 / 深 / 移动端）与控制台错误收集
+scripts/shot.mjs              # Playwright 四页 ×（浅 / 深）+ 首页移动端截图与控制台错误收集
 shots/                        # 素材源文件与走查截图（本地，不进仓库）
 brand/icon.png                # 咪咪应用图标源文件（与 mimi 的 src-tauri/icons/icon.png 同步）
 deploy/README.md              # 阿里云 ECS + nginx 发布说明
@@ -77,8 +81,9 @@ npm run shot                          # 截图写到 shots/，不参与构建
 BASE_URL=http://localhost:5173/ npm run shot   # 检查 dev server
 ```
 
-走查要点：顶栏在桌面宽度单行、移动端按品牌/导航/控件三行堆叠；米娜与咪咪两栏在桌面
-垂直居中；复制按钮与「加载模型」toast 可用；全页无横向溢出（`shots/` 三张截图核对）。
+`npm run shot` 输出 `shots/<页面>[-dark].png` 与 `shots/home-mobile.png`。走查要点：顶栏在
+桌面宽度单行且当前页高亮、移动端按品牌/导航/控件三行堆叠；首页星座图连线描边入场、
+节点浮沉在 reduce-motion 下静止；复制按钮与「加载模型」toast 可用；全页无横向溢出。
 
 ## 发布
 

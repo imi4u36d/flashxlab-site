@@ -75,6 +75,39 @@ body {
     );
   transition: background 480ms ease;
 }
+/* 首页星座图：连线描边入场 + 节点轻浮沉；系统要求减少动效时静止。 */
+@keyframes fx-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.fx-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fx-draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes fx-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.fx-float {
+  animation: fx-float 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .fx-float {
+    animation: none;
+  }
+}
+
 .dark .light-field::before {
   background-image:
     radial-gradient(

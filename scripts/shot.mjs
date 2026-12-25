@@ -1,12 +1,13 @@
-// 视觉走查：全页截图（浅色 / 深色 / 移动端）+ 控制台错误收集。
-// 先 npm run build && npx vite preview --port 4317，再 npm run shot。
+// 视觉走查：四个页面 ×（浅色 / 深色 / 移动端）全页截图 + 控制台错误收集。
+// 先 npm run build && npx vite preview --host 127.0.0.1 --port 4317，再 npm run shot。
 import { chromium } from "playwright";
 
-const base = process.env.BASE_URL || "http://127.0.0.1:4317/";
+const base = process.env.BASE_URL || "http://127.0.0.1:4317";
+const PAGES = ["/", "/mimi/", "/mina/", "/midou-ui/"];
 const browser = await chromium.launch();
 const errors = [];
 
-async function snap({ scheme = "light", width = 1440, height = 1000, out, device }) {
+async function snap({ url, scheme = "light", width = 1440, height = 1000, out, device }) {
   const ctx = await browser.newContext({
     viewport: { width, height },
     colorScheme: scheme,
@@ -19,15 +20,14 @@ async function snap({ scheme = "light", width = 1440, height = 1000, out, device
   });
   const page = await ctx.newPage();
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    if (m.type() === "error") errors.push(`${url} ${m.text()}`);
   });
-  page.on("pageerror", (e) => errors.push("PAGEERROR " + e.message));
-  await page.goto(base, { waitUntil: "networkidle" });
-  // 滚到底触发所有 Reveal 入场，再回顶部截全页。
+  page.on("pageerror", (e) => errors.push(`${url} PAGEERROR ${e.message}`));
+  await page.goto(base + url, { waitUntil: "networkidle" });
   const h = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < h; y += 500) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
-    await page.waitForTimeout(220);
+    await page.waitForTimeout(200);
   }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(900);
@@ -35,9 +35,12 @@ async function snap({ scheme = "light", width = 1440, height = 1000, out, device
   await ctx.close();
 }
 
-await snap({ out: "shots/desktop.png" });
-await snap({ scheme: "dark", out: "shots/desktop-dark.png" });
-await snap({ width: 390, height: 844, device: true, out: "shots/mobile.png" });
+for (const url of PAGES) {
+  const name = url === "/" ? "home" : url.replace(/\//g, "").replace(/-$/, "");
+  await snap({ url, out: `shots/${name}.png` });
+  await snap({ url, scheme: "dark", out: `shots/${name}-dark.png` });
+}
+await snap({ url: "/", width: 390, height: 844, device: true, out: "shots/home-mobile.png" });
 
 console.log("errors:", JSON.stringify(errors, null, 2));
 await browser.close();

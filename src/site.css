@@ -1,0 +1,90 @@
+/* Tailwind 构建入口——纯构建配置，不含任何设计规则。
+   设计令牌、组件类、关键帧与基础重置全部来自 midou-ui/style.css；
+   本文件只做两件事：让 Tailwind 扫描站点源码生成工具类，并把
+   midou-ui 的公开设计令牌映射为工具类（映射表与 mimi / mina 应用一致）。 */
+
+@import "tailwindcss" source(none);
+@source "./";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-hover: var(--accent-soft-hover);
+  --color-accent-line: var(--accent-line);
+  --color-accent-ring: var(--accent-ring);
+  --color-on-accent: var(--on-accent);
+  --color-on-accent-fill: var(--on-accent-fill);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+}
+
+/* 锚点导航的平滑滚动；系统开启减少动效时保持瞬时跳转。 */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--canvas);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* 首屏光场：跟随强调色的动态光晕，深浅色各一套强度。 */
+.light-field {
+  position: relative;
+  isolation: isolate;
+}
+.light-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      ellipse 62% 46% at 50% -8%,
+      color-mix(in oklab, var(--accent-fill) 15%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34% 30% at 86% 12%,
+      color-mix(in oklab, var(--info) 8%, transparent),
+      transparent 70%
+    );
+  transition: background 480ms ease;
+}
+.dark .light-field::before {
+  background-image:
+    radial-gradient(
+      ellipse 66% 50% at 50% -10%,
+      color-mix(in oklab, var(--accent-fill) 20%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 36% 32% at 86% 12%,
+      color-mix(in oklab, var(--info) 10%, transparent),
+      transparent 70%
+    );
+}

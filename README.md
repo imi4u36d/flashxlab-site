@@ -1,104 +1,91 @@
 # flashXLab site
 
-flashxlab.com 的官网，承载 [咪咪](https://github.com/imi4u36d/mimi) 的产品页：
-一个跑在 Mac 上、把四个本地推理引擎收进同一个窗口和同一个网关端口的控制台。
+flashxlab.com 的官网，介绍 flashXLab 的三款作品：
 
-线上地址：<https://flashxlab.com>（www 同样解析到该站点）。站点独立维护在本仓库，
-应用发版流程见 mimi 仓库的 `docs/release.md`，站点发布见 [`deploy/README.md`](./deploy/README.md)。
+- [咪咪 Mimi](https://github.com/imi4u36d/mimi) —— Mac 上的本地大模型控制台；
+- [米娜 MINA](https://github.com/imi4u36d/mina) —— 模型提供商驱动的桌面对话 Agent；
+- [Midou UI](https://github.com/imi4u36d/midou-ui) —— 前两者共用的 AI-First React 组件库。
+
+线上地址：<https://flashxlab.com>（www 同样解析到该站点）。站点发布见 [`deploy/README.md`](./deploy/README.md)。
 
 ## 技术栈
 
-- Vite + React 19 + TypeScript
-- 无 UI 组件库，手写 CSS 变量、深浅色主题与响应式布局
-- 三语（简体中文 / English / 日本語），路径分别是 `/`、`/en/`、`/ja/`
-- 构建时为 `/en/`、`/ja/` 各生成一份带本地化 `<head>` 的 HTML；站内切换语言用 `history.pushState`，不刷新页面
-- 版本号运行时从 GitHub Releases 读取（10 分钟缓存，失败时回退到 `src/data.ts` 的 `VERSION_FALLBACK`）
-- 没有 UI 库、没有视频、没有后端：首屏只有一张 webp（预加载）+ ~80 KB gzip 的 JS，动画只用 `transform` / `opacity`
+- Vite 7 + React 19 + TypeScript，单页简体中文，锚点导航（`#mimi` / `#mina` / `#midou-ui`）
+- 整站由 **Midou UI v0.4.0** 构建（MidouProvider、Button、Pill、SpotlightCard、GlowFrame、
+  Reveal、Segmented、toast……），Tailwind v4 只做工具类与 token 桥接，不含任何设计规则
+- 深浅色跟随系统，顶栏 Segmented 可切自动/日间/夜间；动效尊重 `prefers-reduced-motion`
+- 版本号是 `src/content.ts` 里的静态常量（发版时同步），不请求 GitHub API
+- 没有后端：纯静态产物，首屏无大图预加载，截图与 OG 卡片均为 webp / jpg
 
 ## 本地开发
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # 产物在 dist/
+npm run typecheck  # tsc --noEmit
+npm run build      # 产物在 dist/（含 typecheck）
 npm run preview
 ```
-
-`npm run build` 会输出 `dist/index.html`、`dist/en/index.html`、`dist/ja/index.html`，
-三份 HTML 共用同一套 hash 资源。
 
 ## 目录
 
 ```
-index.html              # 中文首页的 meta / OG / hreflang
-public/assets/          # 产品截图（webp）、应用图标、OG 卡片
-src/copy.ts             # 三语文案（页面内容 + meta）
-src/data.ts             # 引擎、截图、外链与固定常量
-src/i18n.tsx            # 语言判断、切换与 document meta 同步
-src/release.ts          # GitHub Releases 最新版本（缓存 + 回退）
-src/components/         # Nav / Hero / Highlights / Board / Exhibits / Protocol / Spec / Download / Footer
-src/styles.css          # 全部页面样式
-brand/icon.png          # 品牌图标源文件（与 mimi 的 src-tauri/icons/icon.png 同步）
-scripts/prepare-assets.mjs  # 原始截图 → webp + 图标 + og.jpg
-scripts/qa.mjs          # Playwright 全页截图与交互走查
-shots/                  # 原始渲染图与走查截图（本地，不进仓库）
-deploy/README.md        # 阿里云 ECS + nginx 发布说明
+index.html                    # meta / OG / hreflang / favicon
+public/assets/                # 产品截图与图标（webp）、OG 卡片、favicon
+src/content.ts                # 三款作品的全部文案、版本号与外链
+src/site.css                  # Tailwind 入口 + midou token 桥接 + 首屏光场
+src/App.tsx                   # MidouProvider 包裹的页面组装
+src/components/               # Nav / Hero / ProjectGrid / Footer / marks（品牌 SVG）
+src/sections/                 # MimiSection / MinaSection / MidouSection
+scripts/prepare-assets.mjs    # mina 素材转 webp + favicon / apple-touch-icon / OG 卡片
+scripts/shot.mjs              # Playwright 全页截图（浅 / 深 / 移动端）与控制台错误收集
+shots/                        # 素材源文件与走查截图（本地，不进仓库）
+brand/icon.png                # 咪咪应用图标源文件（与 mimi 的 src-tauri/icons/icon.png 同步）
+deploy/README.md              # 阿里云 ECS + nginx 发布说明
 ```
-
-改版时先渲染截图（见「素材」），再跑 `npm run assets`，最后 `npm run build`。
 
 ## 版本号
 
-页面上展示的版本、发布日期和 `.dmg` 下载地址都来自
-`https://api.github.com/repos/imi4u36d/mimi/releases/latest`。
-请求结果缓存在 `localStorage` 的 `flashxlab:release:v1`，10 分钟内不重复请求；
-接口不可用时退回 `VERSION_FALLBACK` / `DATE_FALLBACK`（`src/data.ts`），下载按钮指向 Releases 页面。
-api.github.com 对单个 IP 只有 60 次/小时，国内访问也常被拖慢，所以这两个回退值要跟着版本发；
-每次发新版本时同步改一次，否则拿不到接口的访客会继续看到旧版本号。
+页面上的 `v3.1.1` / `v0.2.2` / `v0.4.0` 写在 `src/content.ts`（`MIMI.version` /
+`MINA.version` / `MIDOU.version`），分别对应 mimi 与 mina 的 GitHub Releases 最新 tag、
+midou-ui 的 npm latest。发新版本时改一次这三个常量，其余（下载按钮指向 Releases 页面）不用动。
 
 ## 素材
 
-页面上的界面图由真实前端代码渲染，不是设计稿，也不再手截窗口：
+mina 形象图与图标来自 mina 仓库，先拷进 `shots/mina/`（gitignored），再跑脚本：
 
 ```bash
-# 1. 在 mimi 仓库根渲染（见 ../mimi/scripts/screenshots/README.md）
-#    在 mimi 仓库根执行：
-node scripts/screenshots/render.mjs
+# 1. 从 mina 仓库取素材（worktree 名以实际为准）
+cp ../mina/<worktree>/docs/assets/mascot/mina-chibi.jpg shots/mina/mina-chibi.jpg
+cp ../mina/<worktree>/src-tauri/icons/icon.png        shots/mina/icon.png
 
-# 回到本仓库，取夜间模式的三张图并改成站点约定的文件名
-mkdir -p shots/app
-cp ../mimi/shots/app/overview-dark.png shots/app/overview.png
-cp ../mimi/shots/app/chat-dark.png shots/app/chat.png
-cp ../mimi/shots/app/settings-dark.png shots/app/settings.png
-
-# 2. 裁掉透明边、转 webp，顺带生成图标与 OG 卡片
+# 2. 转 webp 并生成 favicon / apple-touch-icon / OG 卡片
 npm run assets
 ```
 
-`scripts/prepare-assets.mjs` 用 sharp 做 trim → resize → webp（overview 2200 宽，其余 1800 宽），
-并从 `brand/icon.png` 导出 512 的网页图标和 180 的 apple-touch-icon；
-`brand/icon.png` 需要随 mimi 应用图标同步（来源 `mimi/src-tauri/icons/icon.png`）。
-`public/assets/og.jpg` 是 1200×630 的 SVG 合成卡片（品牌 + 截图），给社交平台的链接预览用。
-原始渲染图放在 `shots/app/`，已在 `.gitignore` 里。
-渲染器输出 overview / overview-dark / chat / chat-dark / settings / settings-dark 六张；
-发版时把 `src/data.ts` 的 `SHOTS` 与首页实际使用的三张（夜间模式）对齐。
+`public/assets/overview.webp` 与 `app-icon.webp` 来自 mimi 仓库（渲染脚本见 mimi 的
+`scripts/screenshots/README.md`），替换时保持同名同宽（overview 2200 宽）。
+`scripts/prepare-assets.mjs` 里的品牌闪电 SVG 与 `index.html` 引用的 `favicon.svg` 同源，
+改品牌色时两处一起改。
 
 ## 视觉走查
 
 ```bash
-npm run dev                    # 或 npx vite preview --port 4317 看构建产物
-npm run qa                     # 全页截图 + 语言/主题/复制/图库切换检查
-BASE_URL=http://localhost:4317/ npm run qa   # 同上，检查 dist/
+npm run build
+npx vite preview --host 127.0.0.1 --port 4317 &
+npm run shot                          # 截图写到 shots/，不参与构建
+BASE_URL=http://localhost:5173/ npm run shot   # 检查 dev server
 ```
 
-截图写到 `shots/`，不参与构建。
+走查要点：顶栏在桌面宽度单行、移动端按品牌/导航/控件三行堆叠；米娜与咪咪两栏在桌面
+垂直居中；复制按钮与「加载模型」toast 可用；全页无横向溢出（`shots/` 三张截图核对）。
 
 ## 发布
 
-见 [`deploy/README.md`](./deploy/README.md)：构建产物经 `workbench` 传到阿里云 ECS，覆盖 nginx 的静态根目录。
-与应用发版同步的完整流程见 mimi 仓库的 `docs/release.md`。
+见 [`deploy/README.md`](./deploy/README.md)：构建产物经 `workbench` 传到阿里云 ECS，
+覆盖 nginx 的静态根目录。
 
 ## 品牌
 
-flashXLab 是出品方，咪咪（英文 Mimi）是产品名。导航与页脚标注 flashXLab，
-其余文案统一用 咪咪（en / ja 用 Mimi）。
+flashXLab 是出品方：咪咪（英文 Mimi）、米娜（英文 MINA）与 Midou UI 是产品名。
+导航与页脚标注 flashXLab，品牌标记为橙色渐变底的白色闪电（`src/components/marks.tsx`）。

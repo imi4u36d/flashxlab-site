@@ -1,78 +1,99 @@
-// Turns the rendered app screenshots into the web assets in public/assets.
+// 站点素材准备：mina 形象图/图标 → webp；flashXLab favicon、apple-touch-icon 与 OG 卡片。
 //
-// 1. Render from the real frontend code in the mimi repo:
-//      node scripts/screenshots/render.mjs            # mimi → shots/app/*.png
-//    Copy the dark renders here as shots/app/{overview,chat,settings}.png.
-// 2. Run `npm run assets` in this directory.
+// 用法：
+//   1. 把 mina 素材拷进 shots/mina/（gitignored）：
+//        cp ../mina/<worktree>/docs/assets/mascot/mina-chibi.jpg shots/mina/mina-chibi.jpg
+//        cp ../mina/<worktree>/src-tauri/icons/icon.png        shots/mina/icon.png
+//   2. npm run assets
 //
-// The raw renders are git-ignored; only the WebP output ships.
-import sharp from 'sharp';
-import {existsSync, mkdirSync, readdirSync} from 'node:fs';
-import {resolve} from 'node:path';
+// favicon.svg 与 index.html 中引用的品牌闪电同源；改品牌色时两处一起改。
 
-const SRC = resolve(process.env.SHOTS_SRC ?? 'shots/app');
-const OUT = resolve('public/assets');
-const ICON = resolve(process.env.ICON_SRC ?? 'brand/icon.png');
-mkdirSync(OUT, {recursive: true});
+import { access } from "node:fs/promises";
+import sharp from "sharp";
 
-const shots = [
-  ['overview', 2200, 86],
-  ['chat', 1800, 84],
-  ['settings', 1800, 84],
-];
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M17.5 4.5 8 18h6l-1.5 9.5L24 13h-6z" fill="#fff"/></svg>`;
 
-for (const [name, width, quality] of shots) {
-  const input = resolve(SRC, `${name}.png`);
-  if (!existsSync(input)) throw new Error(`missing ${input}`);
-  await sharp(input)
-    .trim({background: {r: 0, g: 0, b: 0, alpha: 0}, threshold: 1})
-    .resize({width, withoutEnlargement: true})
-    .webp({quality, effort: 6, alphaQuality: 100})
-    .toFile(resolve(OUT, `${name}.webp`));
-  const {width: w, height: h} = await sharp(resolve(OUT, `${name}.webp`)).metadata();
-  console.log(`wrote ${name}.webp ${w}x${h}`);
-}
+const FONT = `-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif`;
+const MONO = `'SF Mono', ui-monospace, Menlo, monospace`;
 
-if (existsSync(ICON)) {
-  await sharp(ICON).resize(512, 512).webp({quality: 92, alphaQuality: 100}).toFile(resolve(OUT, 'app-icon.webp'));
-  await sharp(ICON).resize(180, 180).flatten({background: '#ee5a28'}).png().toFile(resolve(OUT, 'apple-touch-icon.png'));
-  for (const size of [32, 64]) {
-    await sharp(ICON)
-      .trim({background: {r: 0, g: 0, b: 0, alpha: 0}, threshold: 1})
-      .resize(size, size, {fit: 'contain', background: {r: 0, g: 0, b: 0, alpha: 0}})
-      .png()
-      .toFile(resolve(OUT, `favicon-${size}.png`));
-  }
-  console.log('wrote app icon and favicons');
-}
+// 1200×630 OG 卡片：深色底 + 强调色光场 + 品牌 + 三项目卡。
+const ogCard = (name, version, lines) => `
+    <g transform="translate(${name.x},300)">
+      <rect width="333" height="240" rx="18" fill="#1a1a1e" stroke="#2c2c32"/>
+      <text x="24" y="52" font-size="24" font-weight="700" fill="#f5f5f4">${name.label}</text>
+      <text x="24" y="82" font-size="15" font-family="${MONO}" fill="#fb923c">${version}</text>
+      ${lines
+        .map(
+          (line, i) =>
+            `<text x="24" y="${122 + i * 24}" font-size="15" fill="#a1a1aa">${line}</text>`,
+        )
+        .join("\n      ")}
+    </g>`;
 
-// Open Graph card: brand lockup on the left, console screenshot on the right.
-// Text is drawn with SVG so the card keeps working without a design tool.
-const overview = resolve(OUT, 'overview.webp');
-if (existsSync(overview)) {
-  const shot = await sharp(overview).resize({width: 740}).png().toBuffer();
-  const icon = await sharp(resolve(OUT, 'app-icon.webp')).resize(72, 72).png().toBuffer();
-  const b64 = (buf) => buf.toString('base64');
-  const sans = 'PingFang SC, Hiragino Sans, Noto Sans CJK SC, Arial';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+const OG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <clipPath id="shot"><rect x="392" y="78" width="740" height="474" rx="18"/></clipPath>
-    <clipPath id="icon"><rect x="72" y="176" width="72" height="72" rx="17"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141417"/><stop offset="1" stop-color="#0d0d10"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.9">
+      <stop offset="0" stop-color="#f97316" stop-opacity="0.2"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/>
+    </linearGradient>
   </defs>
-  <rect width="1200" height="630" fill="#fbf9f6"/>
-  <g clip-path="url(#shot)">
-    <image href="data:image/png;base64,${b64(shot)}" x="392" y="78" width="740" height="474" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(80,84)">
+    <rect width="76" height="76" rx="21" fill="url(#mark)"/>
+    <path d="M41.6 10.7 19 42.8h14.3l-3.6 22.5L57 30.9H42.8z" fill="#fff"/>
   </g>
-  <rect x="392.5" y="78.5" width="739" height="473" rx="18" fill="none" stroke="#e2d9cf"/>
-  <g clip-path="url(#icon)"><image href="data:image/png;base64,${b64(icon)}" x="72" y="176" width="72" height="72"/></g>
-  <text x="72" y="300" font-family="SF Pro Display, Helvetica Neue, ${sans}" font-size="46" font-weight="700" fill="#17130f">Mimi</text>
-  <text x="72" y="350" font-family="${sans}" font-size="26" fill="#6b6259">Mac 上的本地模型控制台</text>
-  <rect x="72" y="386" width="44" height="3" rx="1.5" fill="#ef5f22"/>
-  <text x="72" y="436" font-family="${sans}" font-size="20" fill="#8a7f74">四个引擎 · 一个地址</text>
-  <text x="72" y="566" font-family="SF Mono, Menlo, ${sans}" font-size="17" fill="#b3a89d">flashxlab.com</text>
+  <text x="180" y="140" font-family="${FONT}" font-size="46" font-weight="700" fill="#f5f5f4">flashXLab</text>
+  <text x="80" y="228" font-family="${FONT}" font-size="27" fill="#a1a1aa">咪咪 · 米娜 · Midou UI —— 把本地 AI 做成顺手的产品</text>
+  <g font-family="${FONT}">${ogCard(
+    { x: 80, label: "咪咪 Mimi" },
+    "v3.1.1",
+    ["Mac 上的本地大模型", "控制台：四个引擎、模型", "广场与本机网关一站配齐。"],
+  )}${ogCard(
+    { x: 433, label: "米娜 MINA" },
+    "v0.2.2",
+    ["模型提供商驱动的桌面", "对话 Agent：云端与本机", "模型接入同一个窗口。"],
+  )}${ogCard(
+    { x: 786, label: "Midou UI" },
+    "v0.4.0",
+    ["AI-First React 组件库：", "七套主题色、物理动效", "与零依赖图表开箱即用。"],
+  )}</g>
 </svg>`;
-  const card = await sharp(Buffer.from(svg)).jpeg({quality: 88, mozjpeg: true}).toFile(resolve(OUT, 'og.jpg'));
-  console.log('wrote og.jpg', `${card.width}x${card.height}`);
+
+async function exists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-console.log('assets:', readdirSync(OUT).sort().join(', '));
+// ——— mina 素材 ———
+for (const [src, out, resize, quality] of [
+  ["shots/mina/mina-chibi.jpg", "public/assets/mina-chibi.webp", { width: 1000 }, 82],
+  ["shots/mina/icon.png", "public/assets/mina-icon.webp", { width: 512, height: 512 }, 90],
+]) {
+  if (!(await exists(src))) {
+    console.error(`缺少素材 ${src}——见 scripts/prepare-assets.mjs 头部说明，先拷贝再运行。`);
+    process.exit(1);
+  }
+  await sharp(src).resize(resize).webp({ quality }).toFile(out);
+  console.log(`✓ ${out}`);
+}
+
+// ——— 品牌素材 ———
+const { writeFile } = await import("node:fs/promises");
+await writeFile("public/assets/favicon.svg", FAVICON_SVG);
+console.log("✓ public/assets/favicon.svg");
+
+await sharp(Buffer.from(FAVICON_SVG)).resize(180, 180).png().toFile("public/assets/apple-touch-icon.png");
+console.log("✓ public/assets/apple-touch-icon.png");
+
+await sharp(Buffer.from(OG_SVG)).jpeg({ quality: 88 }).toFile("public/assets/og.jpg");
+console.log("✓ public/assets/og.jpg");

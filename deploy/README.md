@@ -43,17 +43,15 @@ nginx -t && systemctl reload nginx
 
 ```bash
 curl -sI https://flashxlab.com/ | head -n 1                 # 200
-curl -s https://flashxlab.com/ | grep -o '<title>[^<]*'     # 咪咪 — Mac 上的本地模型控制台 · flashXLab
-curl -s https://flashxlab.com/en/ | grep -o '<title>[^<]*'  # Mimi — local model console for Mac · flashXLab
-curl -s https://flashxlab.com/ja/ | grep -o '<title>[^<]*'  # Mimi — Mac 上面的ローカルモデルコンソール · flashXLab
-curl -s https://flashxlab.com/en/ | grep -o 'rel="canonical" href="[^"]*"'  # https://flashxlab.com/en/
+curl -s https://flashxlab.com/ | grep -o '<title>[^<]*'     # flashXLab — 咪咪 · 米娜 · Midou UI
+curl -s https://flashxlab.com/ | grep -o 'rel="canonical" href="[^"]*"'     # https://flashxlab.com/
 curl -sI https://flashxlab.com/assets/overview.webp | grep -i content-type  # image/webp
 curl -sI https://flashxlab.com/assets/og.jpg | grep -i content-type         # image/jpeg
 curl -sI http://47.103.59.166/ | head -n 1                  # 200（IP 直连）
 ```
 
-发布后建议再用浏览器过一遍：深浅色切换、三语切换（`/`、`/en/`、`/ja/` 都应直接可访问）、
-图库三个标签、复制按钮拿到的 base URL，以及手机宽度下导航里的下载按钮。
+发布后建议再用浏览器过一遍：顶栏自动/日间/夜间切换、三个锚点导航、网关命令与 npm 命令的
+复制按钮，以及手机宽度下的整页布局。
 
 ## 回滚
 

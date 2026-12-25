@@ -1,50 +1,66 @@
-import {LANGS, LANG_META, type Lang} from '../copy';
-import {useI18n} from '../i18n';
-import {LINKS} from '../data';
-import {useClock} from './ui';
+import { IconButton, Segmented, useTheme } from "midou-ui";
 
-const SECTIONS = [
-  {code: '01', id: 'engines', key: 'engines'},
-  {code: '02', id: 'spec', key: 'spec'},
-  {code: '03', id: 'plates', key: 'plates'},
-  {code: '04', id: 'api', key: 'api'},
+import { SITE } from "../content";
+import { BrandMark } from "./marks";
+
+const ANCHORS = [
+  { href: "#mimi", label: "咪咪" },
+  { href: "#mina", label: "米娜" },
+  { href: "#midou-ui", label: "Midou UI" },
 ] as const;
 
-export function Nav({downloadUrl}: {downloadUrl: string}) {
-  const {lang, copy, setLang} = useI18n();
-  const clock = useClock();
+export function Nav() {
+  const { mode, setMode } = useTheme();
 
   return (
-    <header className="nav">
-      <div className="nav-inner">
-        <a className="nav-brand" href="#top">
-          <img src={LINKS.icon} alt="" width={20} height={20} />
-          Mimi
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[18px] border border-line bg-surface/85 px-3 py-2 shadow-[var(--shadow-control)] backdrop-blur-xl sm:px-4">
+        <a href="#top" className="flex items-center gap-2.5 pr-1 no-underline">
+          <BrandMark size={30} />
+          <span className="leading-none">
+            <span className="block text-[14.5px] font-bold tracking-tight text-ink">
+              flashXLab
+            </span>
+            <span className="mt-0.5 block text-[10.5px] text-ink3">本地 AI 作品</span>
+          </span>
         </a>
-        <nav className="nav-links" aria-label={copy.ui.nav}>
-          {SECTIONS.map((section) => (
-            <a key={section.id} href={`#${section.id}`}>
-              <span className="code">{section.code}</span>
-              {copy.nav[section.key]}
-            </a>
-          ))}
-        </nav>
-        <span className="nav-clock">{clock}</span>
-        <div className="nav-actions">
-          <select
-            className="lang-select"
-            value={lang}
-            aria-label={copy.ui.language}
-            onChange={(event) => setLang(event.target.value as Lang)}
+
+        <div className="order-3 max-lg:w-full lg:order-2">
+          <nav
+            aria-label="页面导航"
+            className="flex items-center gap-1 overflow-x-auto rounded-[12px] bg-well/70 p-1"
           >
-            {LANGS.map((option) => (
-              <option key={option} value={option}>
-                {LANG_META[option].short}
-              </option>
+            {ANCHORS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="shrink-0 rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap text-ink2 no-underline transition-colors hover:bg-surface hover:text-ink"
+              >
+                {item.label}
+              </a>
             ))}
-          </select>
-          <a className="btn btn--sm" href={downloadUrl}>
-            {copy.nav.download}
+          </nav>
+        </div>
+
+        <div className="order-2 flex items-center gap-2 lg:order-3">
+          <Segmented
+            size="sm"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "system", label: "自动" },
+              { value: "light", label: "日间", icon: "sun" },
+              { value: "dark", label: "夜间", icon: "moon" },
+            ]}
+          />
+          <a
+            href={SITE.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex"
+            aria-label="GitHub"
+          >
+            <IconButton icon="external" label="GitHub" variant="ghost" />
           </a>
         </div>
       </div>

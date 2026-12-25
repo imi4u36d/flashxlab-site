@@ -110,7 +110,7 @@ export function MimiPage() {
       <section>
         <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-20 lg:grid-cols-2">
           <Reveal>
-            <Card variant="well" padding="md" className="h-full">
+            <Card padding="md" className="h-full">
               <div className="text-[14px] font-bold text-ink">本机网关</div>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
                 OpenAI 与 Claude 两种格式共用同一个端口，API Key 填任意字符串即可；接口只监听本机回环。

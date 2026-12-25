@@ -75,6 +75,17 @@ body {
     );
   transition: background 480ms ease;
 }
+/* 日间配色校正：midou 默认日间画布偏灰（#f7f7f8）且描边过淡（7% 黑），
+   整页容易读成一层灰蒙版；这里提亮画布、加深描边与三级文字。
+   :root:not(.dark) 特异性高于 midou 的 :root，且不影响 .dark 块。 */
+:root:not(.dark) {
+  --canvas: #fbfbfc;
+  --well: #f2f2f4;
+  --line: #0000001a;
+  --line-strong: #00000030;
+  --ink3: #74747e;
+}
+
 /* 首页星座图：连线描边入场 + 节点轻浮沉；系统要求减少动效时静止。 */
 @keyframes fx-draw {
   to {

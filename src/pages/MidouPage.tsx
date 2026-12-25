@@ -128,7 +128,7 @@ export function MidouPage() {
             </Card>
           </Reveal>
           <Reveal delay={0.08}>
-            <Card variant="well" padding="md" className="h-full">
+            <Card padding="md" className="h-full">
               <div className="text-[14px] font-bold text-ink">安装与 AI 资产</div>
               <div className="mt-3 flex items-center justify-between gap-3 rounded-[12px] bg-well p-3">
                 <code className="block min-w-0 overflow-x-auto font-mono text-[12px] whitespace-nowrap text-ink2">

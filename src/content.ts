@@ -1,4 +1,5 @@
 import type { IconName } from "midou-ui";
+import versions from "./versions.generated.json";
 
 export const SITE = {
   name: "flashXLab",
@@ -58,7 +59,7 @@ export const MIMI = {
   page: "mimi" as const,
   name: "咪咪",
   latin: "Mimi",
-  version: "v3.1.1",
+  version: versions.mimi,
   href: "/mimi/",
   tagline:
     "Mac 上的本地大模型控制台。安装推理引擎、下载模型、对话，并把本机变成任何 AI 客户端都能接入的接口。模型与数据留在本机。",
@@ -120,7 +121,7 @@ export const MINA = {
   page: "mina" as const,
   name: "米娜",
   latin: "MINA",
-  version: "v0.2.2",
+  version: versions.mina,
   href: "/mina/",
   tagline:
     "由模型提供商驱动的桌面对话 Agent。连接云端模型，或连接独立运行的本机 MIMI / Ollama / LM Studio，在同一个窗口里完成流式对话、图像与视频生成、语音回复。",
@@ -182,7 +183,7 @@ export const MIDOU = {
   id: "midou-ui",
   page: "midou-ui" as const,
   name: "Midou UI",
-  version: "v0.4.0",
+  version: versions.midou,
   href: "/midou-ui/",
   tagline:
     "面向本地 AI 引擎与桌面工具的多主题、物理动效、AI-First React 19 + Tailwind v4 组件库。咪咪与米娜共用它的同一套视觉语言。",

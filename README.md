@@ -12,10 +12,11 @@ flashxlab.com 的官网，介绍 flashXLab 的三款作品：
 
 - Vite 7 + React 19 + TypeScript，简体中文多页：首页 `/` 与三个项目页 `/mimi/`、`/mina/`、`/midou-ui/`；
   每个入口一份 HTML（各自的 title / OG / canonical），nginx 的 `try_files $uri $uri/` 直接命中目录 index.html
-- 整站由 **Midou UI v0.4.0** 构建（MidouProvider、Button、Pill、SpotlightCard、GlowFrame、
+- 整站由 **Midou UI v0.4.4** 构建（MidouProvider、Button、Pill、SpotlightCard、GlowFrame、
   Reveal、Segmented、toast……），Tailwind v4 只做工具类与 token 桥接，不含任何设计规则
 - 深浅色跟随系统，顶栏 Segmented 可切自动/日间/夜间；动效尊重 `prefers-reduced-motion`
-- 版本号是 `src/content.ts` 里的静态常量（发版时同步），不请求 GitHub API
+- 版本号在构建时自动抓取三个项目的 GitHub Releases 最新 tag（`scripts/sync-versions.mjs`），
+  发版后重新构建即自动更新，无需手改
 - 没有后端：纯静态产物，首屏无大图预加载，截图与 OG 卡片均为 webp / jpg
 
 ## 本地开发
@@ -36,13 +37,16 @@ mimi/index.html               # 咪咪项目页 head
 mina/index.html               # 米娜项目页 head
 midou-ui/index.html           # Midou UI 项目页 head
 public/assets/                # 产品截图与图标（webp）、OG 卡片、favicon
-src/content.ts                # 愿景、三款作品的全部文案、版本号与外链
+src/content.ts                # 愿景、三款作品的全部文案与外链（版本号引自 versions.generated.json）
+src/versions.generated.json   # 三项目版本号，build / assets 前由 sync-versions.mjs 自动更新
 src/site.css                  # Tailwind 入口 + midou token 桥接 + 光场与星座图动画
 src/main.tsx                  # 首页入口；mimi.tsx / mina.tsx / midou.tsx 为项目页入口
 src/components/               # Shell / Nav / Footer / marks（品牌 SVG）
 src/pages/                    # Home / MimiPage / MinaPage / MidouPage
+scripts/sync-versions.mjs     # 抓取三项目 GitHub Releases 最新 tag → versions.generated.json
 scripts/prepare-assets.mjs    # mina 素材转 webp + favicon / apple-touch-icon / OG 卡片
 scripts/shot.mjs              # Playwright 四页 ×（浅 / 深）+ 首页移动端截图与控制台错误收集
+scripts/deploy.sh             # 一键发布到阿里云 ECS（build → tar → workbench → reload → 校验）
 shots/                        # 素材源文件与走查截图（本地，不进仓库）
 brand/icon.png                # 咪咪应用图标源文件（与 mimi 的 src-tauri/icons/icon.png 同步）
 deploy/README.md              # 阿里云 ECS + nginx 发布说明
@@ -50,9 +54,12 @@ deploy/README.md              # 阿里云 ECS + nginx 发布说明
 
 ## 版本号
 
-页面上的 `v3.1.1` / `v0.2.2` / `v0.4.0` 写在 `src/content.ts`（`MIMI.version` /
-`MINA.version` / `MIDOU.version`），分别对应 mimi 与 mina 的 GitHub Releases 最新 tag、
-midou-ui 的 npm latest。发新版本时改一次这三个常量，其余（下载按钮指向 Releases 页面）不用动。
+页面上的版本号（`MIMI.version` / `MINA.version` / `MIDOU.version`）来自
+`src/versions.generated.json`：`scripts/sync-versions.mjs` 在 `npm run build` 与
+`npm run assets` 前自动抓取 mimi、mina、midou-ui 三个仓库的 GitHub Releases 最新 tag
+并刷新该文件。项目发新版本后，重新构建发布即可自动更新展示，无需手改常量；网络失败时
+保留上一次同步结果，不阻塞构建。`npm run dev` 直接使用已生成的 JSON。下载按钮始终指向
+Releases 页面，不用动。
 
 ## 素材
 
@@ -87,8 +94,9 @@ BASE_URL=http://localhost:5173/ npm run shot   # 检查 dev server
 
 ## 发布
 
-见 [`deploy/README.md`](./deploy/README.md)：构建产物经 `workbench` 传到阿里云 ECS，
-覆盖 nginx 的静态根目录。
+一键发布：`npm run deploy`（`scripts/deploy.sh`：build → tar → workbench 上传 ECS →
+解包覆盖 nginx 静态根目录 → reload → 逐页校验 200）。服务器现状、nginx 配置与回滚
+说明见 [`deploy/README.md`](./deploy/README.md)。
 
 ## 品牌
 

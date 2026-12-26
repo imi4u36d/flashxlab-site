@@ -6,13 +6,16 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "prebuild": "node scripts/sync-versions.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "preassets": "node scripts/sync-versions.mjs",
     "assets": "node scripts/prepare-assets.mjs",
-    "shot": "node scripts/shot.mjs"
+    "shot": "node scripts/shot.mjs",
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
-    "midou-ui": "^0.4.0",
+    "midou-ui": "^0.4.4",
     "motion": "^15.0.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

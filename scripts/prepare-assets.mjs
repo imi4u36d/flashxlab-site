@@ -8,8 +8,18 @@
 //
 // favicon.svg 与 index.html 中引用的品牌闪电同源；改品牌色时两处一起改。
 
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import sharp from "sharp";
+
+// OG 卡片上的版本号来自 src/versions.generated.json，
+// 由 scripts/sync-versions.mjs 在 npm run assets / build 前自动同步。
+let versions;
+try {
+  versions = JSON.parse(await readFile("src/versions.generated.json", "utf8"));
+} catch {
+  console.error("缺少 src/versions.generated.json——请先运行 node scripts/sync-versions.mjs。");
+  process.exit(1);
+}
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M17.5 4.5 8 18h6l-1.5 9.5L24 13h-6z" fill="#fff"/></svg>`;
 
@@ -52,15 +62,15 @@ const OG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630
   <text x="80" y="228" font-family="${FONT}" font-size="27" fill="#a1a1aa">咪咪 · 米娜 · Midou UI —— 把本地 AI 做成顺手的产品</text>
   <g font-family="${FONT}">${ogCard(
     { x: 80, label: "咪咪 Mimi" },
-    "v3.1.1",
+    versions.mimi,
     ["Mac 上的本地大模型", "控制台：四个引擎、模型", "广场与本机网关一站配齐。"],
   )}${ogCard(
     { x: 433, label: "米娜 MINA" },
-    "v0.2.2",
+    versions.mina,
     ["模型提供商驱动的桌面", "对话 Agent：云端与本机", "模型接入同一个窗口。"],
   )}${ogCard(
     { x: 786, label: "Midou UI" },
-    "v0.4.0",
+    versions.midou,
     ["AI-First React 组件库：", "七套主题色、物理动效", "与零依赖图表开箱即用。"],
   )}</g>
 </svg>`;
